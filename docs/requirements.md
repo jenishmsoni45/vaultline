@@ -142,7 +142,7 @@ Numbers here are chosen parameters and targets. Measured results are published o
 
 ## 5. Constraints
 
-- Free and local only: no cloud services, paid APIs, accounts or credentials (`CLAUDE.md`).
+- Free and local only: no cloud services, paid APIs, accounts or credentials (the project rules).
 - Nothing is installed on the developer Mac (D-020).
 - Only well-known crates, pinned in `Cargo.lock`, each justified in the PR that adds it.
 - No real secrets anywhere in the repo. Fixtures and tests use obviously fake values.

@@ -53,7 +53,7 @@ An outline for a 20-minute talk on vaultline (P5-5). The minutes below are a tim
 - The ten invariants, each a test file in `tests/invariants/`, and the fuzz targets for every parser (C10).
 - The campaign: where its numbers come from (`scripts/numbers.sh`), and how many crashes it found.
 - The postmortem (`docs/postmortem.md`): a security claim about a dependency that was wrong twice, and what it changed.
-- Where Claude Code built the code, under a written plan and per-phase review, and what the owner verified.
+- How it was built under a written plan with per-phase review, and what the owner verified.
 
 ## 7. Limits and questions (2 min)
 
