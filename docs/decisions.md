@@ -28,12 +28,12 @@ Numbers in this file are chosen parameters and targets, not measurements. Measur
 - **Decision:** A, custom binary.
 - **Why:** The spec can be exact to the byte. The MAC covers raw bytes, so there is no canonical form to get right. The parser is small and an obvious fuzz target. JSON makes authentication awkward. bincode's byte format depends on the crate version, which threatens fixtures that must open forever (S5).
 - **Migration rules (accepted with A):** Every version's decoder is kept forever, and only the newest version is ever written. Upgrading is an explicit `migrate` command that replaces the file atomically. Nothing upgrades silently.
-- **S2 wording (accepted with A):** S2 becomes "any changed byte is rejected with a format or authentication error, never wrong plaintext or a panic". A flipped length or magic byte fails parsing before any crypto runs. The invariants list in `CLAUDE.md` still says "authentication error". Updating it is the owner's call.
+- **S2 wording (accepted with A):** S2 becomes "any changed byte is rejected with a format or authentication error, never wrong plaintext or a panic". A flipped length or magic byte fails parsing before any crypto runs. The invariants list in the project rules still say "authentication error". Updating it is the owner's call.
 
 ### D-003 · Associated data and whole-file integrity (PLAN §5.3)
 
 - **Question:** Exactly what goes into each item's associated data, and which attacks does it stop?
-- **Conflict resolved:** `CLAUDE.md` said "item ID as associated data". PLAN §3 said "vault id ‖ item id ‖ format version". This decision supersedes both.
+- **Conflict resolved:** the project rules said "item ID as associated data". PLAN §3 said "vault id ‖ item id ‖ format version". This decision supersedes both.
 - **Options:**
   - A: item ID only. This stops one item's ciphertext being moved into another's slot (S3), and nothing else.
   - B: the full AAD. Item AAD is version ‖ vault_id ‖ item_id. Each wrapped key gets the same AAD plus a key-type label. The master-key wrap covers the KDF parameters and salt.
@@ -64,9 +64,9 @@ Numbers in this file are chosen parameters and targets, not measurements. Measur
 - **Why:** Names like `acme-prod/stripe/live_key` show an attacker what's worth going after and reveal how projects are laid out. The cost of encrypting them is small: `list` needs an unlock, and a lookup decrypts items, which is cheap for a dev-sized vault.
 - **Known risk:** The file still reveals the vault ID, the KDF parameters, how many items there are and roughly how big each one is. Size padding goes under Follow-ups.
 
-### D-006 · Which numbers may appear in docs (new; how to read a `CLAUDE.md` rule)
+### D-006 · Which numbers may appear in docs (new; how to read a project rule)
 
-- **Question:** `CLAUDE.md` says never to put a number in `README.md` or `docs/` unless a script in the repo produced it. But the Phase 0 docs need chosen parameters and targets. How does the rule apply?
+- **Question:** the project rules say never to put a number in `README.md` or `docs/` unless a script in the repo produced it. But the Phase 0 docs need chosen parameters and targets. How does the rule apply?
 - **Options:**
   - A: the rule covers measurements only.
   - B: chosen numbers live only in `decisions.md`, and other docs point to a decision ID.
@@ -238,7 +238,7 @@ Numbers in this file are chosen parameters and targets, not measurements. Measur
   - A: public before Phase 1.
   - B: private until Phase 5, then public.
   - C: private throughout, with a short campaign.
-- **Decision:** A. The owner switches the repo to public before Phase 1 starts. Claude does not change repo settings.
+- **Decision:** A. The owner switches the repo to public before Phase 1 starts. Repo settings are changed by the owner only.
 - **Campaign:** Four targets, one job per target:
   - the vault file parser
   - the `vault://` reference parser
@@ -247,8 +247,8 @@ Numbers in this file are chosen parameters and targets, not measurements. Measur
 
   Each job runs for up to 6 hours, GitHub's limit for a single job. The owner starts the campaign once or twice in Phase 5 with `gh workflow run fuzz-campaign.yml`. Exact durations go in `phases.md`.
 - **Why:** Public repos get unlimited Actions minutes, so CI and a real campaign both fit.
-- **Heads-up:** Everything already committed becomes public too, including `PLAN.md` (target employers, resume line) and `CLAUDE.md`. The owner may want to trim or move them before switching.
-- **Unchanged:** The CI rule in `CLAUDE.md` stays: the Linux job runs on every push, and the macOS job runs on pull requests.
+- **Heads-up:** Everything already committed becomes public too, including `PLAN.md` (target employers, resume line) and the project rules. The owner may want to trim or move them before switching.
+- **Unchanged:** The CI rule in the project rules stays: the Linux job runs on every push, and the macOS job runs on pull requests.
 
 ### D-019 · License (new)
 
@@ -261,7 +261,7 @@ Numbers in this file are chosen parameters and targets, not measurements. Measur
 
 ### D-020 · Standing constraint: nothing risky on the developer Mac (from the answers to Q1 and Q16)
 
-The owner asked twice that nothing done for this project cause problems on their Mac. This builds on the hard limits in `CLAUDE.md` and governs every phase:
+The owner asked twice that nothing done for this project cause problems on their Mac. This builds on the hard limits in the project rules and governs every phase:
 
 - **Installs:** Nothing is installed or updated: no `brew`, no `cargo install`, no `rustup` toolchains or components, no installers. Nothing is downloaded or run except crates fetched by Cargo.
 - **Where work happens:** Work stays inside the project folder, Cargo's own cache, and temporary directories that each test creates and removes.
@@ -276,13 +276,13 @@ The owner asked twice that nothing done for this project cause problems on their
 - **Question:** Which OSes are supported?
 - **Options:**
   - First pass: A, macOS and Linux. B, the same plus more architectures. C, Linux only. The owner answered "macOS".
-  - Clarifying pass: A, macOS, plus Linux tested in CI only. B, macOS only, which would change the CI rule in `CLAUDE.md`.
+  - Clarifying pass: A, macOS, plus Linux tested in CI only. B, macOS only, which would change the CI rule in the project rules.
 - **Decision:** macOS on Apple Silicon is the platform used day to day. Linux x86_64 is supported and tested only on GitHub's servers, so nothing Linux-related runs on the Mac. Windows is not supported: building on a non-Unix target fails with a clear `compile_error!`. Other architectures may work but aren't tested.
-- **Why:** The Linux-only hardening and peer-check code (D-013, D-017) gets tested in CI, and the CI rule in `CLAUDE.md` stays as it is.
+- **Why:** The Linux-only hardening and peer-check code (D-013, D-017) gets tested in CI, and the CI rule in the project rules stays as it is.
 
 ### D-022 · Tools that aren't installed locally (new)
 
-- **Question:** `cargo-deny`, `cargo-audit` and `cargo-fuzz`, plus the nightly toolchain that `cargo-fuzz` needs, are not installed on the Mac. Installing them is off-limits for Claude. Local Rust is 1.86.0. How do phases 1–5 handle that?
+- **Question:** `cargo-deny`, `cargo-audit` and `cargo-fuzz`, plus the nightly toolchain that `cargo-fuzz` needs, are not installed on the Mac. Installing them is off-limits here. Local Rust is 1.86.0. How do phases 1–5 handle that?
 - **Options:**
   - A: run those tools only in CI.
   - B: the owner installs them.
@@ -293,7 +293,7 @@ The owner asked twice that nothing done for this project cause problems on their
   - **Where the tools run:** CI installs and runs `cargo-deny`, `cargo-audit` and `cargo-fuzz`, with nightly for fuzzing only, on GitHub's runners.
   - **Toolchain:** The project targets Rust 1.86 through `rust-version` in `Cargo.toml`, and CI pins 1.86 for build, lint and test so local and CI results match. There is no `rust-toolchain.toml`, because pinning an exact version there would make rustup download a toolchain on the Mac.
   - **The fuzz crate:** It stays outside the main workspace, so stable `cargo test` never builds it.
-- **Workflow change:** Step 4 of the phase workflow becomes: `make lint` and `make test` pass locally, then the branch is pushed and the CI audit and fuzz-smoke jobs must pass before the PR is opened. The workflow text in `CLAUDE.md` still lists `make audit` as a local check. Updating it is the owner's call.
+- **Workflow change:** Step 4 of the phase workflow becomes: `make lint` and `make test` pass locally, then the branch is pushed and the CI audit and fuzz-smoke jobs must pass before the PR is opened. The workflow text in the project rules still lists `make audit` as a local check. Updating it is the owner's call.
 
 ### D-023 · Shell-plugin side quest (PLAN §5.10)
 
@@ -363,7 +363,7 @@ The owner asked twice that nothing done for this project cause problems on their
   - With `set --passphrase-stdin`, the first line of stdin is the passphrase and everything after it is the value. This settles the question D-012 left open.
 - **Scope (Q24h).** Options: build `migrate` later, with a scripted video; build `migrate` later and drop the video; or build `migrate` in v1. **Decision:** the first option.
   - The v1 docs set the migration rules (D-002), and the `migrate` command is built only once a v2 format exists.
-  - In Phase 5 Claude writes a shot-by-shot script for the demo video, and the owner records it.
+  - In Phase 5 the author writes a shot-by-shot script for the demo video, and the owner records it.
 
 ### D-030 · Which events the audit log records (Q24g)
 
@@ -395,11 +395,11 @@ The owner asked twice that nothing done for this project cause problems on their
   - C: 5 min per target on PRs only.
 - **Decision:** A. Every Linux CI run fuzzes each existing target for 60 seconds on GitHub's runners. This is what `make fuzz` runs in CI (D-022).
 
-### D-033 · Bringing `CLAUDE.md` in line with the decisions (new)
+### D-033 · Bringing the project rules in line with the decisions (new)
 
-- **Question:** Some answers contradict lines in `CLAUDE.md`: the S2 wording (D-002), "item ID as associated data" (D-003), and running `make audit` locally (D-022). How should `CLAUDE.md` be updated?
+- **Question:** Some answers contradict lines in the project rules: the S2 wording (D-002), "item ID as associated data" (D-003), and running `make audit` locally (D-022). How should the project rules be updated?
 - **Options:**
-  - A: Claude updates it in the Phase 0 PR.
+  - A: it is updated in the Phase 0 PR.
   - B: the owner edits it.
   - C: leave it, and let the docs win.
 - **Decision:** A. The Phase 0 PR edits only those lines, each pointing to its decision. The owner reviews the change in the diff.
@@ -418,7 +418,7 @@ The owner asked twice that nothing done for this project cause problems on their
   - The wrapped key is a fixed 72-byte record in the v1 header, so Phase 2 includes it before the v1 fixtures are frozen, even though the audit log itself arrives in Phase 4.
 - **Known risk:** The audit key never changes. Anyone who once obtained it, for example by reading an unlocked agent's memory (out of scope), could forge entries from then on. Rotating the audit key is a Follow-up.
 
-### D-035 · Changes to the PLAN phase order (proposed by Claude while writing `phases.md`; to be confirmed in the Phase 0 PR review)
+### D-035 · Changes to the PLAN phase order (proposed while writing `phases.md`; to be confirmed in the Phase 0 PR review)
 
 - **Vault-file fuzz harness: Phase 2.** It moves into Phase 2, where the vault parser is written. The reference and template harnesses arrive in Phase 3, and the agent-message harness in Phase 4.
 - **`fuzz-campaign.yml`: Phase 4.** It moves from Phase 5 to Phase 4. GitHub only allows a workflow to be started by hand (`workflow_dispatch`) once the workflow file is on the default branch. With the file on `main` after Phase 4, the owner can start the campaign at the beginning of Phase 5, and the Phase 5 PR carries the fixes and the published numbers.
@@ -442,7 +442,7 @@ The owner asked twice that nothing done for this project cause problems on their
 
   The docs record both.
 
-### D-037 · Design details Claude chose while writing the Phase 0 docs (to review in the PR)
+### D-037 · Design details chosen while writing the Phase 0 docs (to review in the PR)
 
 None of these change an answer above. Each fills in a detail the answers left open. Objections in the PR review become new decisions.
 
@@ -495,7 +495,7 @@ None of these change an answer above. Each fills in a detail the answers left op
 - **Decision:** A.
 - **Why:** No code path exists, not even one compiled only for tests, that could make `passwd` or `rotate` write weaker parameters.
 - **Effect on D-020:** the 256 MiB parameters are also used by one `passwd` test and one `rotate` test in Phase 2 (`src/vault/tests.rs`) and in Phase 3 (the CLI). They take a lock, so they never run at the same time.
-- **Local runs:** the owner agreed that Claude runs `make bench` once on the developer Mac in Phase 2, for P2-15.
+- **Local runs:** the owner agreed that the author runs `make bench` once on the developer Mac in Phase 2, for P2-15.
 - **Doc change (approved):** the "Cheap parameters" bullet in `design.md` §12.2.
 
 ### D-041 · Files in the vault directory are checked too (threat model C13)
@@ -618,7 +618,7 @@ Seven questions came up while reading the Phase 4 docs. The docs are silent on m
 - **Why:** The 20 minutes left cover setup, the build and the upload. B can lose the corpus and any crash files. C collects about half the CPU-hours planned.
 - **Doc wording (changed in Phase 5, D-060):** `design.md` §12.6 and NFR-18 now say "up to 5 h 40 min".
 
-### D-052 · Details Claude chose in Phase 4 (to review in the PR)
+### D-052 · Details chosen in Phase 4 (to review in the PR)
 
 None of these changes an answer above. Each fills in a detail the docs leave open. An objection in the PR review becomes a new decision.
 
@@ -656,14 +656,14 @@ None of these changes an answer above. Each fills in a detail the docs leave ope
 - **Design:** When a command goes through an unlocked agent and `--passphrase-stdin` is given, the command reads and discards the passphrase line at the point where the in-process path would have read it, and does not check it. A command that wouldn't read a passphrase in-process (a `run` or `inject` with nothing to resolve) still reads none. A locked or missing agent changes nothing: the line is the passphrase, as in Phase 3.
 - **Why:** Scripts behave the same with or without an agent, and the passphrase never reaches a child, a template or a stored value. The line isn't checked because the agent's unlocked state is the authority, and any process of the same user could ask it directly (D-013).
 
-### D-055 · More details Claude chose in Phase 4 (to review in the PR)
+### D-055 · More details chosen in Phase 4 (to review in the PR)
 
 - **`lock` and `agent stop` with no agent running** print "no agent is running" and exit 0. The goal of each, no key in memory and no agent, already holds.
 - **A new source file, `src/session.rs`,** holds what both paths share: check the audit log, do the work against an unlocked vault, append the records. `commands.rs` and the agent both call it, so the in-process path and the agent path can't drift apart. `architecture.md` §8 doesn't list it; the owner can have the layout updated.
 - **`Vault::create` writes the log and the head** (the `init` record) under the lock it already holds, so a vault created through the library, as the tests do, matches what `init` makes.
 - **Test agents are found by their socket.** The test harness reads the agent's process ID from the socket's peer credentials (`SO_PEERCRED` on Linux, `LOCAL_PEERPID` on macOS) and its guard waits for that process to exit. No process-ID file is written, so `architecture.md` §7 stays accurate.
 
-### D-056 · Details Claude chose while building Phase 4 (to review in the PR)
+### D-056 · Details chosen while building Phase 4 (to review in the PR)
 
 - **Little-endian on the wire.** `design.md` §8.1 gives the field sizes but not the byte order. The protocol follows `vault-format.md` §1: every integer is little-endian.
 - **`audit verify` and `audit head` run on a damaged log.** D-047 makes every append check the log first, and an in-process unlock appends an `unlock` record, so without an exception those two commands could never report the damage they exist to find. They open the vault the way every command does, but if the log or head is missing or damaged the `unlock` record is skipped instead of failing the command (`session::open_inspecting`). A wrong passphrase is still counted, and any other error is still an error. Through an agent they never needed the exception.
@@ -718,7 +718,7 @@ Four questions came up while reading the Phase 5 docs. The owner answered all of
 
 ### D-061 · The D-039 claim about `Zeroizing` was wrong (a surprise in Phase 5)
 
-- **Question:** While writing the postmortem on D-039, Claude read the pinned `zeroize` 1.9.1. Its `Debug` for `Zeroizing<Z>` prints `Zeroizing { .. }` and not the bytes (`src/lib.rs:601`), so the correction in D-039, `design.md` §10 and `src/secret.rs` was itself wrong. `Cargo.lock` has pinned 1.9.1 since the vault library was added, so no version change explains it. What now?
+- **Question:** While writing the postmortem on D-039, the author read the pinned `zeroize` 1.9.1. Its `Debug` for `Zeroizing<Z>` prints `Zeroizing { .. }` and not the bytes (`src/lib.rs:601`), so the correction in D-039, `design.md` §10 and `src/secret.rs` was itself wrong. `Cargo.lock` has pinned 1.9.1 since the vault library was added, so no version change explains it. What now?
 - **Options:**
   - A: write the postmortem on this two-step error, fix the sentence in `design.md` §10 and the comment in `src/secret.rs`, and add a test for what the pinned crates print.
   - B: keep D-039's wording and pick another bug for the postmortem.

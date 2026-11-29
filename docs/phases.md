@@ -239,7 +239,7 @@ US-9 AC1–4 (`requirements.md`) are covered by P2-2 and P2-3 (AC1), P2-5 (AC2),
   - what vaultline is, building from source, usage for every command;
   - the security model, limited to claims C1–C13 from `threat-model.md` §7, each linked to its test;
   - limitations and the numbers;
-  - how it was built with Claude Code under the owner's plan and review, and how it was verified (PLAN §9).
+  - how it was built under a written plan with per-phase review, and how it was verified.
 - **Threat model:** polish `threat-model.md`. Every claim is checked against its test, with changes approved by the owner.
 - **New docs:**
   - `docs/postmortem.md`, on one real bug found during the build;

@@ -104,7 +104,7 @@ Every measured number in this repository comes from a script in [`scripts/`](scr
 
 ## How it was built, and how it was verified
 
-vaultline was written with Claude Code, working from a written plan and under the owner's review. The owner decided what to build and checked every phase; Claude Code wrote the code and the tests inside rules the owner set in a project file.
+vaultline was built from a written plan, with the owner reviewing every phase. The owner decided what to build and checked each phase against its acceptance criteria.
 
 - **Plan first.** Phase 0 wrote no code. It settled the open questions one batch at a time, and recorded every question and answer in [`docs/decisions.md`](docs/decisions.md). The requirements, architecture, design, threat model and vault format came from those answers, and after Phase 0 the docs, not the code, are the source of truth.
 - **One phase, one pull request.** There were five phases after the plan. The owner started each by name, a phase was built whole, with a test for every acceptance criterion in [`docs/phases.md`](docs/phases.md), and the owner reviewed and merged it. Anything the docs left open, or got wrong, stopped the work until the owner decided, and the decision was recorded.
