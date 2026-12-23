@@ -308,7 +308,7 @@ One case passes on purpose: rolling back the log and the head together. A matchi
 |---|---|---|
 | Linux (ubuntu, Rust 1.86) | every push | fmt check, Clippy with `-D warnings`, tests including the sudo tests, cargo-deny, cargo-audit, then nightly cargo-fuzz smoke: 60 s per existing target |
 | macOS (Apple Silicon, Rust 1.86) | pull requests | fmt check, Clippy, tests including the sudo tests |
-| fuzz campaign | started by the owner (`workflow_dispatch`) | one job per target, up to 5 h 40 min each (D-051); corpus and crashes uploaded as artifacts; a script sums CPU-hours |
+| fuzz campaign | started by hand (`workflow_dispatch`) | one job per target, up to 5 h 40 min each (D-051); corpus and crashes uploaded as artifacts; a script sums CPU-hours |
 
 Actions are pinned by commit SHA, and workflow permissions are `contents: read`.
 
@@ -331,7 +331,7 @@ Every crate is well known and pinned in `Cargo.lock`, and each one is justified 
 | dev: `proptest`, `criterion`, `tempfile`, `static_assertions` | tests and benches |
 | fuzz: `libfuzzer-sys` | fuzz harnesses |
 
-`serde` appears in PLAN's stack but isn't needed. Both binary formats and the wire protocol are hand-specified, so that every byte is defined and so that secret values aren't copied into buffers that are never wiped. No async runtime is used, since one thread with `poll` is enough. `cargo-deny` bans networking crates, because vaultline never touches the network.
+`serde` was in the first plan but isn't needed. Both binary formats and the wire protocol are hand-specified, so that every byte is defined and so that secret values aren't copied into buffers that are never wiped. No async runtime is used, since one thread with `poll` is enough. `cargo-deny` bans networking crates, because vaultline never touches the network.
 
 ## 14. Alternatives rejected
 

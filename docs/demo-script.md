@@ -1,6 +1,6 @@
 # Demo script: 3 minutes
 
-A shot-by-shot script for the demo video of `run`, `inject`, masking and tamper detection (P5-5, D-029). The owner records it. Every output below was captured from the built binary in a throwaway directory with fake values, so the video should show the same text.
+A shot-by-shot script for the demo video of `run`, `inject`, masking and tamper detection (P5-5, D-029). Every output below was captured from the built binary in a throwaway directory with fake values, so the video should show the same text.
 
 ## Before recording
 

@@ -1,6 +1,6 @@
 # Phases
 
-Phases 1–5, one PR each, started by the owner by name ("Start phase N"). For each phase: the goal, the scope, testable acceptance criteria, the tests to add, the docs to touch, what's out of scope, and where review should look hardest. The criteria are copied into the PR template and ticked off there, each one pointing to its code and its test. Decisions are cited as D-NNN.
+Phases 1–5, one PR each. For each phase: the goal, the scope, testable acceptance criteria, the tests to add, the docs to touch, what's out of scope, and where review should look hardest. The criteria are copied into the PR template and ticked off there, each one pointing to its code and its test. Decisions are cited as D-NNN.
 
 ## Rules for every phase
 
@@ -229,7 +229,7 @@ US-9 AC1–4 (`requirements.md`) are covered by P2-2 and P2-3 (AC1), P2-5 (AC2),
 
 **Goal:** S10 holds after a real fuzz campaign, every published number comes from a script, and the project is ready to show.
 
-**Before the phase starts:** the owner runs `gh workflow run fuzz-campaign.yml` on `main`, once or twice (D-018).
+**Before the phase starts:** run `gh workflow run fuzz-campaign.yml` on `main`, once or twice (D-018).
 
 **Scope**
 - **Campaign crashes:** triage every crash. Each fix comes with a regression test and its input added to the corpus.
@@ -240,11 +240,11 @@ US-9 AC1–4 (`requirements.md`) are covered by P2-2 and P2-3 (AC1), P2-5 (AC2),
   - the security model, limited to claims C1–C13 from `threat-model.md` §7, each linked to its test;
   - limitations and the numbers;
   - how it was built under a written plan with per-phase review, and how it was verified.
-- **Threat model:** polish `threat-model.md`. Every claim is checked against its test, with changes approved by the owner.
+- **Threat model:** polish `threat-model.md`. Every claim is checked against its test.
 - **New docs:**
   - `docs/postmortem.md`, on one real bug found during the build;
   - `docs/talk-outline.md`, for a 20-minute talk;
-  - `docs/demo-script.md`, a shot-by-shot 3-minute demo of `run`, `inject`, masking and tamper detection, which the owner records (D-029).
+  - `docs/demo-script.md`, a shot-by-shot 3-minute demo of `run`, `inject`, masking and tamper detection (D-029).
 
 **Acceptance criteria**
 
@@ -256,7 +256,7 @@ US-9 AC1–4 (`requirements.md`) are covered by P2-2 and P2-3 (AC1), P2-5 (AC2),
 | P5-4 | The README's security section states only claims in `threat-model.md` §7, each linked to its test. |
 | P5-5 | `postmortem.md`, `talk-outline.md` and `demo-script.md` exist. |
 | P5-6 | S1–S9 are green in CI on Linux (push) and on macOS (PR). Fuzz smoke is green. |
-| P5-7 | Every item in PLAN §9's definition of done is either done or listed in the PR, with its owner. Recording the video is the owner's. |
+| P5-7 | Every remaining item is either done or listed in the PR. The video is recorded by hand. |
 
 **Tests to add:** regression tests for every campaign crash, and the run-overhead bench.
 

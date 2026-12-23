@@ -54,6 +54,20 @@ Global option: `--passphrase-stdin` reads passphrases from stdin, one per line, 
 
 Pick a passphrase of several random words that you use nowhere else. A weak passphrase can still be guessed offline (R1 below).
 
+## Key decisions
+
+| Decision | Why | What it costs |
+|---|---|---|
+| Argon2id with 256 MiB of memory (D-001) | Each passphrase guess needs four times the memory of RFC 9106's low-memory option | An unlock takes about a third of a second |
+| A custom binary format with a MAC over every byte (D-002, D-003) | Any change to the file is caught, and the spec is exact to the byte | I maintain the parser, so it is fuzzed |
+| Item names are encrypted too (D-005) | `acme-prod/stripe/live_key` tells a thief where to look | `list` needs an unlock |
+| `rotate` replaces every key (D-004) | Changing the passphrase alone doesn't stop someone with an old copy and the old passphrase | You have to run it yourself |
+| The agent decrypts, and never hands out keys (D-014) | The master key stays in one process | Any process running as you can still ask it for a secret |
+| A damaged audit log blocks commands that would read or write secrets (D-047) | Damaging the log can't buy silent access | A corrupt log has to be dealt with first |
+| Pipes, not a pseudo-terminal, for `run` (D-009) | No unsafe code | The child may drop colours |
+
+[`docs/decisions.md`](docs/decisions.md) has all 62, with the options I turned down.
+
 ## Security model
 
 [`docs/threat-model.md`](docs/threat-model.md) says who vaultline defends against, what it doesn't defend against, and why. This README states only the claims in its section 7, each with the tests that prove it.
@@ -102,15 +116,14 @@ Every measured number in this repository comes from a script in [`scripts/`](scr
 | Fuzz crashes found by that run | 0 found, so 0 to fix; all 4 targets finished without a crash | `scripts/fuzz-crashes.sh` |
 | Tests, on the developer Mac | 469 passed, 0 failed, 0 ignored (the tests that need `sudo` or Linux are skipped here and run in CI) | `scripts/count-tests.sh` |
 
-## How it was built, and how it was verified
+## How it was built
 
-vaultline was built from a written plan, with the owner reviewing every phase. The owner decided what to build and checked each phase against its acceptance criteria.
+I designed this and reviewed each phase; AI tools helped with the implementation.
 
-- **Plan first.** Phase 0 wrote no code. It settled the open questions one batch at a time, and recorded every question and answer in [`docs/decisions.md`](docs/decisions.md). The requirements, architecture, design, threat model and vault format came from those answers, and after Phase 0 the docs, not the code, are the source of truth.
-- **One phase, one pull request.** There were five phases after the plan. The owner started each by name, a phase was built whole, with a test for every acceptance criterion in [`docs/phases.md`](docs/phases.md), and the owner reviewed and merged it. Anything the docs left open, or got wrong, stopped the work until the owner decided, and the decision was recorded.
-- **Rules the tooling couldn't bend:** no hand-written ciphers, KDFs, MACs or random number generators (RustCrypto crates only); `#![forbid(unsafe_code)]`; secret types without `Debug` or `Display`; no `unwrap` or indexing on untrusted input; no real secrets anywhere, only fake values; fixtures that are known-answer tests and never regenerated.
-- **Verification.** The ten invariants have a test each, in `tests/invariants/` and `fuzz/fuzz_targets/`. `make lint` and `make test` run locally. CI runs them on Linux for every push, with `cargo-deny`, `cargo-audit` and a short fuzz run, and on macOS for pull requests. A long fuzz campaign runs only in the `fuzz-campaign` workflow, which the owner starts by hand.
-- **Mistakes are written down.** [`docs/postmortem.md`](docs/postmortem.md) covers a wrong claim about a dependency that survived a correction.
+- **Design first.** The requirements, threat model, vault format and key decisions were written before any code. Each of the five phases after that was one pull request, checked against the criteria in [`docs/phases.md`](docs/phases.md).
+- **Fixed rules:** no hand-written ciphers, KDFs, MACs or random number generators (RustCrypto crates only); `#![forbid(unsafe_code)]`; secret types without `Debug` or `Display`; no `unwrap` or indexing on untrusted input; only fake values in the repo; test fixtures that are never regenerated.
+- **Checks.** Each of the ten invariants has a test in `tests/invariants/` or `fuzz/fuzz_targets/`. CI runs lint and tests on Linux for every push, with `cargo-deny`, `cargo-audit` and a short fuzz run, and on macOS for pull requests. The long fuzz campaign is started by hand.
+- **A mistake worth reading:** [`docs/postmortem.md`](docs/postmortem.md) covers a security claim about a dependency that I corrected once and still got wrong.
 
 ## More
 
